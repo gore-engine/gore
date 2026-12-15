@@ -5,7 +5,7 @@ Gore is a GPU-oriented rendering engine written in C++20. The sample uses Vulkan
 
 ## Development
 
-[架构与逐帧流程](docs/architecture.md) · [构建、测试与排障](docs/development.md)
+[架构与逐帧流程](docs/architecture.md) · [构建、测试与排障](docs/development.md) · [AI 协作指南](AGENTS.md) · [Claude Code](CLAUDE.md)
 
 Run the CPU tests with CMake 3.20+ and a C++20 compiler. CMake uses an installed Catch2 v3 or downloads a pinned release. This target runs without Vulkan, a window or Git LFS assets.
 
