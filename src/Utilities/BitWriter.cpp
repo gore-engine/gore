@@ -1,7 +1,5 @@
 #include "BitWriter.h"
 
-#include <stdexcept>
-
 namespace gore
 {
 BitWriter::BitWriter(void* data, size_t size) :
@@ -20,30 +18,23 @@ BitWriter::BitWriter(size_t maxByteCount, bool allowResize) :
 
 void BitWriter::WriteUInt8(uint8_t value)
 {
-    if (m_Index >= m_Data.size())
-    {
-        if (!m_AllowResize)
-        {
-            std::out_of_range("BitWriter Out of space");
-            return;
-        }
-
-        m_Data.resize(m_Data.size() * 2);
-    }
-
-    m_Data[m_Index++] = value;
+    Write(value);
 }
 
 void BitWriter::WriteUInt16(uint16_t value)
 {
-    WriteUInt8(value & 0xFF);
-    WriteUInt8((value >> 8) & 0xFF);
+    const uint8_t bytes[] = {static_cast<uint8_t>(value), static_cast<uint8_t>(value >> 8)};
+    Write(bytes);
 }
 
 void BitWriter::WriteUInt32(uint32_t value)
 {
-    WriteUInt16(value & 0xFFFF);
-    WriteUInt16((value >> 16) & 0xFFFF);
+    const uint8_t bytes[] = {
+        static_cast<uint8_t>(value),
+        static_cast<uint8_t>(value >> 8),
+        static_cast<uint8_t>(value >> 16),
+        static_cast<uint8_t>(value >> 24)};
+    Write(bytes);
 }
 
 } // namespace gore
