@@ -30,7 +30,7 @@ uint16_t BitReader::ReadUInt16()
         throw std::out_of_range("BitReader::ReadUInt16");
     }
 
-    uint16_t value = *reinterpret_cast<uint16_t*>(&m_Data[m_Index]);
+    const uint16_t value = m_Data[m_Index] | (m_Data[m_Index + 1] << 8);
     m_Index += sizeof(uint16_t);
     return value;
 }
@@ -42,8 +42,8 @@ uint32_t BitReader::ReadUInt32()
         throw std::out_of_range("BitReader::ReadUInt32");
     }
 
-    uint32_t value = *reinterpret_cast<uint32_t*>(&m_Data[m_Index]);
-    m_Index += sizeof(uint32_t);
-    return value;
+    const uint32_t low  = ReadUInt16();
+    const uint32_t high = ReadUInt16();
+    return low | (high << 16);
 }
 } // namespace gore

@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <vector>
 #include <cstring>
 #include <stdexcept>
@@ -16,6 +17,7 @@ public:
 
     uint8_t* GetData() { return m_Data.data(); }
 
+    // Integer writes are little-endian and never partially advance on overflow.
     void WriteUInt8(uint8_t value);
     void WriteUInt16(uint16_t value);
     void WriteUInt32(uint32_t value);

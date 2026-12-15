@@ -6,17 +6,10 @@
 
 namespace gore
 {
-class BitWriterTest
+struct BitWriterTest
 {
-public:
-    BitWriterTest() :
-        buffer(16, 0),
-        bitWriter(buffer.size() * 8, true)
-    {
-    }
-
-    std::vector<uint8_t> buffer;
-    BitWriter bitWriter;
+    static constexpr size_t capacity = 16;
+    BitWriter bitWriter{capacity, true};
 };
 
 struct TestStruct
@@ -28,30 +21,30 @@ struct TestStruct
 
 TEST_CASE_METHOD(BitWriterTest, "BitWriter Initialization", "[BitWriter]")
 {
-    REQUIRE(bitWriter.GetByteCount() == 128);
+    REQUIRE(bitWriter.GetByteCount() == capacity);
     REQUIRE(bitWriter.GetByteWritten() == 0);
-    REQUIRE(bitWriter.GetByteRemaining() == 128);
+    REQUIRE(bitWriter.GetByteRemaining() == capacity);
 }
 
 TEST_CASE_METHOD(BitWriterTest, "BitWriter WriteUInt8", "[BitWriter]")
 {
     bitWriter.WriteUInt8(0xFF);
-    REQUIRE(bitWriter.GetByteWritten() == 8);
-    REQUIRE(bitWriter.GetByteRemaining() == 120);
+    REQUIRE(bitWriter.GetByteWritten() == 1);
+    REQUIRE(bitWriter.GetByteRemaining() == capacity - 1);
 }
 
 TEST_CASE_METHOD(BitWriterTest, "BitWriter WriteUInt16", "[BitWriter]")
 {
     bitWriter.WriteUInt16(0xFFFF);
-    REQUIRE(bitWriter.GetByteWritten() == 16);
-    REQUIRE(bitWriter.GetByteRemaining() == 112);
+    REQUIRE(bitWriter.GetByteWritten() == 2);
+    REQUIRE(bitWriter.GetByteRemaining() == capacity - 2);
 }
 
 TEST_CASE_METHOD(BitWriterTest, "BitWriter WriteUInt32", "[BitWriter]")
 {
     bitWriter.WriteUInt32(0xFFFFFFFF);
-    REQUIRE(bitWriter.GetByteWritten() == 32);
-    REQUIRE(bitWriter.GetByteRemaining() == 96);
+    REQUIRE(bitWriter.GetByteWritten() == 4);
+    REQUIRE(bitWriter.GetByteRemaining() == capacity - 4);
 }
 
 TEST_CASE_METHOD(BitWriterTest, "BitWriter AllowResize", "[BitWriter]")
@@ -63,8 +56,44 @@ TEST_CASE_METHOD(BitWriterTest, "BitWriter Write Struct", "[BitWriter]")
 {
     TestStruct testStruct = {0x01, 0x0203, 0x04050607};
     bitWriter.Write(testStruct);
-    REQUIRE(bitWriter.GetByteWritten() == sizeof(TestStruct) * 8);
-    REQUIRE(bitWriter.GetByteRemaining() == 128 - sizeof(TestStruct) * 8);
+    REQUIRE(bitWriter.GetByteWritten() == sizeof(TestStruct));
+    REQUIRE(bitWriter.GetByteRemaining() == capacity - sizeof(TestStruct));
+}
+
+TEST_CASE("Integer streams grow from zero and round-trip unaligned little-endian values", "[BitWriter][BitReader]")
+{
+    BitWriter writer(size_t{0}, true);
+    writer.WriteUInt8(0xAB);
+    writer.WriteUInt16(0x1234);
+    writer.WriteUInt32(0xFEDCBA98);
+
+    const uint8_t expected[] = {0xAB, 0x34, 0x12, 0x98, 0xBA, 0xDC, 0xFE};
+    REQUIRE(writer.GetByteWritten() == sizeof(expected));
+    REQUIRE(std::memcmp(writer.GetData(), expected, sizeof(expected)) == 0);
+
+    BitReader reader(writer.GetData(), writer.GetByteWritten());
+    REQUIRE(reader.ReadUInt8() == 0xAB);
+    REQUIRE(reader.ReadUInt16() == 0x1234);
+    REQUIRE(reader.ReadUInt32() == 0xFEDCBA98);
+    REQUIRE(reader.GetBitsRemaining() == 0);
+}
+
+TEST_CASE("Insufficient space leaves the stream unchanged", "[BitWriter][BitReader]")
+{
+    BitWriter writer(3);
+    writer.WriteUInt8(0xAB);
+    REQUIRE_THROWS_AS(writer.WriteUInt32(0x12345678), std::runtime_error);
+    REQUIRE(writer.GetByteWritten() == 1);
+    REQUIRE(writer.GetData()[1] == 0);
+    REQUIRE(writer.GetData()[2] == 0);
+    writer.WriteUInt16(0x1234);
+    REQUIRE_THROWS_AS(writer.WriteUInt8(0), std::runtime_error);
+
+    BitReader reader(writer.GetData(), writer.GetByteWritten());
+    REQUIRE_THROWS_AS(reader.ReadUInt32(), std::out_of_range);
+    REQUIRE(reader.GetBitsRead() == 0);
+    REQUIRE(reader.ReadUInt8() == 0xAB);
+    REQUIRE(reader.ReadUInt16() == 0x1234);
 }
 
 class BitReaderTest
