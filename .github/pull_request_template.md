@@ -1,32 +1,19 @@
-# **Name of PR**
+## 目的与改动
 
-<!-- This PR fixes #NUMBER_OF_THE_ISSUE, and fixes #NUMBER_OF_THE_ISSUE -->
+<!-- 说明要解决的问题、用户可见的行为变化和受影响的模块。如有关联 issue，可写 Fixes #123。 -->
 
-## **Description**
+## 验证结果
 
-<!--  📛📛
-Please include a summary of the change and/or which issue is fixed.
-List any dependencies required for this change, if there are any.
-📛📛 -->
+<!-- 列出平台、配置、实际运行的命令和结果。注明失败项、未覆盖范围及原因。渲染改动请附画面验收结果。 -->
 
-*
+## 风险与兼容性
 
----
+<!-- 说明可能的回归、依赖变化或迁移步骤。 -->
 
-### **Additional context**
+## 合入前检查
 
-<!-- Add any other context or additional information about the pull request.-->
+- [ ] PR 从独立功能分支提交，目标为 `main`。
+- [ ] 已在功能分支上 rebase 到最新 `origin/main`，解决冲突并复测。
+- [ ] `git rev-list --merges origin/main..HEAD` 无输出，已核对最新评审和 CI 结果。
 
-*
-
-### **Possible issues**
-
-*
-<!-- 📛📛📛📛
-If it fixes any current issue please let us know this way:
-Uncomment the comment above "description", then add your number of issues after the "#".
-Example: # **This pull request fixes #NUMBER_OF_THE_ISSUE issue**
-If there are multiple issues to be closed with the merge of this pull request
-please do it like so: **This pull request fixes #NUMBER_OF_THE_ISSUE, fixes #NUMBER_OF_THE_ISSUE and fixes #NUMBER_OF_THE_ISSUE issue**.
-For more information on closing issues using keywords, please check https://docs.github.com/en/enterprise/2.16/user/github/managing-your-work-on-github/closing-issues-using-keywords#closing-multiple-issues
-📛📛📛📛 -->
+合入时请选择 **Rebase and merge**，保持主干历史线性。
