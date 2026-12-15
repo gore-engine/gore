@@ -2,6 +2,12 @@
 
 Gore 是 C++20 Vulkan 渲染引擎。先用 `git status -sb` 确认分支和已有改动。本文对应 `main`，开发 GPU Scene 前先对照 `origin/dev/GPUScene` 的实现进度。README 的目标列表和早期渲染示例描述了设计方向。
 
+## 分支与 PR
+
+- 所有功能开发必须走 PR。开始改动前切换到独立功能分支，禁止直接向 `main` 提交或推送功能改动。
+- 合入前在功能分支执行 `git fetch origin` 和 `git rebase origin/main`，逐个解决冲突并复测。主干前进后重复此流程。
+- 按[开发与合入规范](CONTRIBUTING.md)更新 PR。合入时使用 **Rebase and merge**，保持主干线性，禁止引入 merge commit。
+
 ## 从任务定位源码
 
 | 任务 | 先看 | 核对 |
